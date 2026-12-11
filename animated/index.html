@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>Capra MMA + BJJ Motion Studio</title>
+  <title>Capra Peruskurssien Motion Studio</title>
   <link rel="stylesheet" href="../vendor/capra-fonts.css">
   <style>
     :root{
@@ -266,7 +266,7 @@
     <header>
       <a class="homeLink" href="../" aria-label="Takaisin Capra Toolsiin">
         <span class="headerMark"><img src="../assets/capra-logo.png?v=5" alt=""></span>
-        <span class="brandText"><b>MMA + BJJ MOTION STUDIO</b><small>CAPRA COMBAT · KUOPIO</small></span>
+        <span class="brandText"><b>PERUSKURSSIEN MOTION STUDIO</b><small>CAPRA COMBAT · KUOPIO</small></span>
       </a>
       <div class="headerActions">
         <button id="saveBtn" type="button">Tallenna</button>
@@ -345,8 +345,9 @@
     function makeScene(values){
       var scene={
         kicker:"PERUSKURSSIT · KUOPIO",headline:"",body:"",
-        sportA:"VAPAAOTTELU",sportB:"BJJ · LUKKOPAINI",
-        meta:"ALKAA 31.8. · 8 VKO · 120 €",cta:"VARAA PAIKKASI →",url:"capracombat.fi/peruskurssit",custom:"",
+        sportA:"VAPAAOTTELU",sportB:"BJJ · LUKKOPAINI",sportC:"THAI- JA POTKUNYRKKEILY",
+        scheduleA:"MA 18.1. · MA–TO KLO 17–18.30",scheduleB:"MA 18.1. · MA JA KE KLO 17–18.30",scheduleC:"TI 19.1. · TI JA TO KLO 17–18.30",
+        meta:"6 VKO · 129 € · KUOPIO",cta:"ILMOITTAUTUMINEN AVAUTUU PIAN",url:"capracombat.fi/peruskurssit",custom:"",
         image:"",imageName:"",
         crop:{zoom:1.05,x:50,y:50},
         filter:{brightness:.78,contrast:1.08,saturation:.72,overlay:.72},
@@ -356,33 +357,33 @@
       return scene;
     }
     var defaults={
-      version:1,mode:"one",current:0,
+      version:2,mode:"one",current:0,
       colors:{olive:"#68724a",ochre:"#c8ae4d",ink:"#090a08",paper:"#f2efe7"},
       animation:"dynamic",accentLast:true,grain:true,oneDuration:6,sceneDuration:3.6,
       one:makeScene({
-        kicker:"VAPAAOTTELU · BJJ / LUKKOPAINI",
-        headline:"PERUSKURSSIT\nALKAVAT 31.8.",
-        body:"Kaksi tapaa aloittaa. Sama matala kynnys. Et tarvitse aiempaa kokemusta – kaikki lähtee perusteista.",
-        meta:"8 VKO · 120 € · KUOPIO"
+        kicker:"UUSI KAMPPAILUSALI KUOPIOON",
+        headline:"PERUSKURSSIT\n18.–19.1.2027",
+        body:"Valitse oma lajisi. Aiempaa kokemusta ei tarvita.",
+        meta:"6 VKO · 129 € · KUOPIO"
       }),
       scenes:[
         makeScene({
-          kicker:"VAPAAOTTELU · BJJ / LUKKOPAINI",
+          kicker:"UUSI KAMPPAILUSALI KUOPIOON",
           headline:"HALUATKO\nKOKEILLA\nKAMPPAILUA?",
           body:"Nyt on oikea hetki ottaa ensimmäinen askel.",
-          meta:"PERUSKURSSIT · CAPRA COMBAT"
+          meta:"ALOITUS 18.–19.1.2027"
         }),
         makeScene({
           kicker:"MATALA KYNNYS · SELKEÄ ALKU",
           headline:"SINUN EI\nTARVITSE\nOSATA.",
           body:"Lähdemme perusteista. Et tarvitse aiempaa kokemusta tai valmista kuntoa.",
-          meta:"TULE SELLAISENA KUIN OLET"
+          meta:"6 VKO · 129 € · KUOPIO"
         }),
         makeScene({
           kicker:"OTA ENSIMMÄINEN ASKEL",
-          headline:"PERUSKURSSIT\nALKAVAT 31.8.",
-          body:"Valitse vapaaottelu tai BJJ/lukkopaini ja varaa paikkasi.",
-          meta:"8 VKO · 120 € · KUOPIO"
+          headline:"PERUSKURSSIT\n18.–19.1.2027",
+          body:"Vapaaottelun kurssiin kuuluvat sekä painin että pystylajien vuorot.",
+          meta:"6 VKO · 129 € · KUOPIO"
         })
       ]
     };
@@ -566,17 +567,26 @@
       layout.lines.forEach(function(line,index){ctx.fillText(line,0,index*layout.lineHeight)});
       ctx.fillStyle=state.colors.ochre;ctx.fillRect(0,-24,132,7);return {w:780,h:layout.height};
     }
-    function pill(text,y,fill,stroke,color){
-      var width=760,height=72;
+    function pill(text,schedule,y,fill,stroke,color){
+      var width=760,height=66,line=String(text||"").toUpperCase();
+      var time=String(schedule||"").toUpperCase();
       ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.beginPath();
       if(ctx.roundRect)ctx.roundRect(0,y,width,height,8);else ctx.rect(0,y,width,height);
-      ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font=font(800,29,"Inter");ctx.textBaseline="middle";
-      ctx.fillText(String(text||"").toUpperCase(),24,y+height/2+1);
+      ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font=font(800,27,"Inter");ctx.textBaseline="middle";
+      ctx.fillText(line,24,y+(time?21:34),width-48);
+      if(time){
+        ctx.fillStyle=rgba(color,.92);ctx.font=font(700,20,"Inter");
+        ctx.fillText(time,24,y+47,width-48);
+      }
     }
     function drawSports(scene){
-      pill(scene.sportA,0,state.colors.olive,state.colors.olive,state.colors.paper);
-      pill(scene.sportB,84,rgba(state.colors.ink,.42),state.colors.ochre,state.colors.paper);
-      return {w:760,h:156};
+      var rows=[
+        [scene.sportA,scene.scheduleA,state.colors.olive,state.colors.olive],
+        [scene.sportB,scene.scheduleB,rgba(state.colors.ink,.42),state.colors.ochre],
+        [scene.sportC,scene.scheduleC,rgba(state.colors.ink,.42),state.colors.ochre]
+      ].filter(function(row){return String(row[0]||"").trim()});
+      rows.forEach(function(row,i){pill(row[0],row[1],i*76,row[2],row[3],state.colors.paper)});
+      return {w:760,h:Math.max(66,(rows.length-1)*76+66)};
     }
     function drawMeta(scene){
       ctx.fillStyle=state.colors.paper;ctx.font=font(800,35,"Inter");ctx.textBaseline="top";
@@ -621,9 +631,9 @@
       paintElement(scene,"kicker",91,365,local,alpha,editable,function(){return drawKicker(scene)});
       paintElement(scene,"headline",84,440,local,alpha,editable,function(){return drawHeadline(scene)});
       paintElement(scene,"body",91,1018,local,alpha,editable,function(){return drawBody(scene)});
-      paintElement(scene,"sports",91,1242,local,alpha,editable,function(){return drawSports(scene)});
-      paintElement(scene,"meta",91,1450,local,alpha,editable,function(){return drawMeta(scene)});
-      paintElement(scene,"custom",91,1540,local,alpha,editable,function(){return drawCustom(scene)});
+      paintElement(scene,"sports",91,1230,local,alpha,editable,function(){return drawSports(scene)});
+      paintElement(scene,"meta",91,1482,local,alpha,editable,function(){return drawMeta(scene)});
+      paintElement(scene,"custom",91,1571,local,alpha,editable,function(){return drawCustom(scene)});
       paintElement(scene,"cta",91,1662,local,alpha,editable,function(){return drawCta(scene)});
       drawFixedDetails(index,alpha);
       if(state.grain&&grainCanvas){
@@ -717,7 +727,10 @@
         '<label>Yläteksti<input data-field="kicker" value="'+esc(scene.kicker)+'"></label>'+
         '<label>Pääotsikko<textarea data-field="headline">'+esc(scene.headline)+'</textarea></label>'+
         '<label>Leipäteksti<textarea data-field="body">'+esc(scene.body)+'</textarea></label>'+
-        '<div class="row"><label>Laji 1<input data-field="sportA" value="'+esc(scene.sportA)+'"></label><label>Laji 2<input data-field="sportB" value="'+esc(scene.sportB)+'"></label></div>'+
+        [["A","1"],["B","2"],["C","3"]].map(function(pair){
+          var key=pair[0],label=pair[1];
+          return '<div class="row"><label>Laji '+label+'<input data-field="sport'+key+'" value="'+esc(scene["sport"+key])+'"></label><label>Aloitus ja treeniajat '+label+'<input data-field="schedule'+key+'" value="'+esc(scene["schedule"+key])+'"></label></div>';
+        }).join("")+
         '<label>Kurssitiedot<input data-field="meta" value="'+esc(scene.meta)+'"></label>'+
         '<div class="row"><label>CTA<input data-field="cta" value="'+esc(scene.cta)+'"></label><label>Osoite<input data-field="url" value="'+esc(scene.url)+'"></label></div>'+
         '<label>Oma lisäteksti<input data-field="custom" value="'+esc(scene.custom)+'" placeholder="Kirjoita ja ota näkyviin Elementit-välilehdeltä"></label>';
@@ -940,7 +953,7 @@
     }
     function normalizeScene(value,fallback){
       var result=makeScene();
-      ["kicker","headline","body","sportA","sportB","meta","cta","url","custom","image","imageName"].forEach(function(key){
+      ["kicker","headline","body","sportA","sportB","sportC","scheduleA","scheduleB","scheduleC","meta","cta","url","custom","image","imageName"].forEach(function(key){
         result[key]=value&&value[key]!=null?String(value[key]):fallback[key];
       });
       result.crop={
@@ -970,13 +983,24 @@
       Object.keys(result.colors).forEach(function(key){result.colors[key]=validColor(value&&value.colors&&value.colors[key],result.colors[key])});
       result.one=normalizeScene(value&&value.one,result.one);
       result.scenes=result.scenes.map(function(fallback,index){return normalizeScene(value&&value.scenes&&value.scenes[index],fallback)});
+      if(value&&Number(value.version||1)<2){
+        [result.one].concat(result.scenes).forEach(function(scene,index){
+          var preset=index===0?defaults.one:defaults.scenes[index-1];
+          var old=["VAPAAOTTELU · BJJ / LUKKOPAINI","PERUSKURSSIT\nALKAVAT 31.8.","VARAA PAIKKASI →","ALKAA 31.8. · 8 VKO · 120 €","8 VKO · 120 € · KUOPIO","PERUSKURSSIT · CAPRA COMBAT","TULE SELLAISENA KUIN OLET","Kaksi tapaa aloittaa. Sama matala kynnys. Et tarvitse aiempaa kokemusta – kaikki lähtee perusteista.","Valitse vapaaottelu tai BJJ/lukkopaini ja varaa paikkasi."];
+          ["kicker","headline","cta","meta","body"].forEach(function(field){
+            if(old.indexOf(scene[field])!==-1)scene[field]=preset[field];
+          });
+          if(scene.sportA!==preset.sportA)scene.scheduleA="";
+          if(scene.sportB!==preset.sportB)scene.scheduleB="";
+        });
+      }
       return result;
     }
     function blobFromCanvas(target,type,quality){
       return new Promise(function(resolve,reject){target.toBlob(function(blob){blob?resolve(blob):reject(new Error("Tiedostoa ei voitu luoda"))},type,quality)});
     }
     function safeName(kind,extension){
-      var mode=state.mode==="one"?"1-vaihe":"3-vaihetta";return "capra-mma-bjj-"+mode+"-"+kind+"."+extension;
+      var mode=state.mode==="one"?"1-vaihe":"3-vaihetta";return "capra-peruskurssit-2027-"+mode+"-"+kind+"."+extension;
     }
     async function deliverBlob(blob,name,title){
       var file;try{file=new File([blob],name,{type:blob.type})}catch(error){file=null}
