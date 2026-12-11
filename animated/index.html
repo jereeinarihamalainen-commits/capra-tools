@@ -345,8 +345,8 @@
     function makeScene(values){
       var scene={
         kicker:"PERUSKURSSIT · KUOPIO",headline:"",body:"",
-        sportA:"VAPAAOTTELU",sportB:"BJJ · LUKKOPAINI",sportC:"THAI- JA POTKUNYRKKEILY",
-        scheduleA:"MA 18.1. · MA–TO KLO 17–18.30",scheduleB:"MA 18.1. · MA JA KE KLO 17–18.30",scheduleC:"TI 19.1. · TI JA TO KLO 17–18.30",
+        sportA:"VAPAAOTTELU",sportB:"BJJ JA LUKKOPAINI",sportC:"THAI- JA POTKUNYRKKEILY",
+        scheduleA:"",scheduleB:"",scheduleC:"",
         meta:"6 VKO · 129 € · KUOPIO",cta:"ILMOITTAUTUMINEN AVAUTUU PIAN",url:"capracombat.fi/peruskurssit",custom:"",
         image:"",imageName:"",
         crop:{zoom:1.05,x:50,y:50},
@@ -357,12 +357,12 @@
       return scene;
     }
     var defaults={
-      version:2,mode:"one",current:0,
+      version:3,mode:"one",current:0,
       colors:{olive:"#68724a",ochre:"#c8ae4d",ink:"#090a08",paper:"#f2efe7"},
       animation:"dynamic",accentLast:true,grain:true,oneDuration:6,sceneDuration:3.6,
       one:makeScene({
         kicker:"UUSI KAMPPAILUSALI KUOPIOON",
-        headline:"PERUSKURSSIT\n18.–19.1.2027",
+        headline:"PERUSKURSSIT",
         body:"Valitse oma lajisi. Aiempaa kokemusta ei tarvita.",
         meta:"6 VKO · 129 € · KUOPIO"
       }),
@@ -371,7 +371,7 @@
           kicker:"UUSI KAMPPAILUSALI KUOPIOON",
           headline:"HALUATKO\nKOKEILLA\nKAMPPAILUA?",
           body:"Nyt on oikea hetki ottaa ensimmäinen askel.",
-          meta:"ALOITUS 18.–19.1.2027"
+          meta:"6 VKO · 129 € · KUOPIO"
         }),
         makeScene({
           kicker:"MATALA KYNNYS · SELKEÄ ALKU",
@@ -381,8 +381,8 @@
         }),
         makeScene({
           kicker:"OTA ENSIMMÄINEN ASKEL",
-          headline:"PERUSKURSSIT\n18.–19.1.2027",
-          body:"Vapaaottelun kurssiin kuuluvat sekä painin että pystylajien vuorot.",
+          headline:"PERUSKURSSIT",
+          body:"Valitse oma lajisi.",
           meta:"6 VKO · 129 € · KUOPIO"
         })
       ]
@@ -572,7 +572,7 @@
       var time=String(schedule||"").toUpperCase();
       ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.beginPath();
       if(ctx.roundRect)ctx.roundRect(0,y,width,height,8);else ctx.rect(0,y,width,height);
-      ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font=font(800,27,"Inter");ctx.textBaseline="middle";
+      ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font=font(800,time?27:33,"Inter");ctx.textBaseline="middle";
       ctx.fillText(line,24,y+(time?21:34),width-48);
       if(time){
         ctx.fillStyle=rgba(color,.92);ctx.font=font(700,20,"Inter");
@@ -729,7 +729,7 @@
         '<label>Leipäteksti<textarea data-field="body">'+esc(scene.body)+'</textarea></label>'+
         [["A","1"],["B","2"],["C","3"]].map(function(pair){
           var key=pair[0],label=pair[1];
-          return '<div class="row"><label>Laji '+label+'<input data-field="sport'+key+'" value="'+esc(scene["sport"+key])+'"></label><label>Aloitus ja treeniajat '+label+'<input data-field="schedule'+key+'" value="'+esc(scene["schedule"+key])+'"></label></div>';
+          return '<div class="row"><label>Laji '+label+'<input data-field="sport'+key+'" value="'+esc(scene["sport"+key])+'"></label><label>Oma lisärivi (valinnainen) '+label+'<input data-field="schedule'+key+'" value="'+esc(scene["schedule"+key])+'"></label></div>';
         }).join("")+
         '<label>Kurssitiedot<input data-field="meta" value="'+esc(scene.meta)+'"></label>'+
         '<div class="row"><label>CTA<input data-field="cta" value="'+esc(scene.cta)+'"></label><label>Osoite<input data-field="url" value="'+esc(scene.url)+'"></label></div>'+
@@ -992,6 +992,19 @@
           });
           if(scene.sportA!==preset.sportA)scene.scheduleA="";
           if(scene.sportB!==preset.sportB)scene.scheduleB="";
+        });
+      }
+      if(value&&Number(value.version||1)<3){
+        var previousSchedules={"A":"MA 18.1. · MA–TO KLO 17–18.30","B":"MA 18.1. · MA JA KE KLO 17–18.30","C":"TI 19.1. · TI JA TO KLO 17–18.30"};
+        [result.one].concat(result.scenes).forEach(function(scene,index){
+          var preset=index===0?defaults.one:defaults.scenes[index-1];
+          ["A","B","C"].forEach(function(key){
+            if(scene["schedule"+key]===previousSchedules[key])scene["schedule"+key]="";
+          });
+          if(scene.sportB==="BJJ · LUKKOPAINI")scene.sportB=preset.sportB;
+          if(scene.headline==="PERUSKURSSIT\n18.–19.1.2027")scene.headline=preset.headline;
+          if(scene.meta==="ALOITUS 18.–19.1.2027")scene.meta=preset.meta;
+          if(scene.body==="Vapaaottelun kurssiin kuuluvat sekä painin että pystylajien vuorot.")scene.body=preset.body;
         });
       }
       return result;
